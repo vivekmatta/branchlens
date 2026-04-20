@@ -1,0 +1,148 @@
+{
+  "name": "branchlens",
+  "displayName": "BranchLens",
+  "description": "See every branch's position relative to main at a glance — a fast, sortable Branch Dashboard for Git repos.",
+  "version": "0.1.0",
+  "publisher": "vivekmatta",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "branch",
+    "github",
+    "scm",
+    "dashboard",
+    "ahead",
+    "behind"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vivekmatta/branchlens"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:.git"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "branchlens.openDashboard",
+        "title": "BranchLens: Open Branch Dashboard",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "branchlens.refreshBranches",
+        "title": "BranchLens: Refresh Branch Data"
+      },
+      {
+        "command": "branchlens.connectGitHub",
+        "title": "BranchLens: Connect to GitHub"
+      },
+      {
+        "command": "branchlens.setBaseBranch",
+        "title": "BranchLens: Set Base Branch"
+      }
+    ],
+    "configuration": {
+      "title": "BranchLens",
+      "properties": {
+        "branchlens.baseBranch": {
+          "type": "string",
+          "default": "",
+          "description": "Base branch to compare against (empty = auto-detect from origin/HEAD)"
+        },
+        "branchlens.stalenessThresholdDays": {
+          "type": "number",
+          "default": 30,
+          "description": "Days of inactivity before a branch is marked stale"
+        },
+        "branchlens.maxCommitsGraph": {
+          "type": "number",
+          "default": 500,
+          "minimum": 50,
+          "maximum": 500,
+          "description": "Maximum commits to load in the graph view"
+        },
+        "branchlens.showRemoteBranches": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include remote-tracking branches in the dashboard"
+        },
+        "branchlens.githubEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable GitHub integration for PR and CI status"
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "branchlens.openDashboard"
+        },
+        {
+          "command": "branchlens.refreshBranches"
+        },
+        {
+          "command": "branchlens.connectGitHub"
+        },
+        {
+          "command": "branchlens.setBaseBranch"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "branchlens.openDashboard",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b",
+        "when": "workspaceFolderCount > 0"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "npm run build:webview && npm run build:ext",
+    "build:webview": "cd webview-ui && npm run build",
+    "build:ext": "node esbuild.mjs",
+    "watch:webview": "cd webview-ui && npm run dev",
+    "watch:ext": "node esbuild.mjs --watch",
+    "watch": "concurrently \"npm run watch:ext\" \"npm run watch:webview\"",
+    "package": "npm run build && vsce package",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "concurrently": "^9.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "@octokit/graphql": "^9.0.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/src/**/*.test.ts"
+    ],
+    "moduleNameMapper": {
+      "^vscode$": "<rootDir>/src/__mocks__/vscode.ts"
+    }
+  }
+}
